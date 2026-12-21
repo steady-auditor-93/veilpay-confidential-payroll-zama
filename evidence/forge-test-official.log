@@ -1,0 +1,26 @@
+No files changed, compilation skipped
+
+Ran 20 tests for test/PayrollVault.t.sol:PayrollVaultTest
+[PASS] test_AuditorCannotDecryptBeforeGrant() (gas: 1002306)
+[PASS] test_AuditorDecryptsOnlyGrantedReceiptAfterGrant() (gas: 1772851)
+[PASS] test_BalanceHandleIsOpaqueAndDecryptIsOwnerOnly() (gas: 215687)
+[PASS] test_BatchPayrollLengthMismatchReverts() (gas: 211343)
+[PASS] test_BatchPayrollPaysEveryoneAndConserves() (gas: 2132898)
+[PASS] test_EmployeeCannotDecryptAnotherEmployeesReceipt() (gas: 1727574)
+[PASS] test_FinalizeUnwrapRejectsForgedProof() (gas: 442589)
+[PASS] test_GrantAuditorUnknownReceiptReverts() (gas: 15907)
+[PASS] test_OnlyReceiptEmployerCanGrantAuditor() (gas: 988060)
+[PASS] test_PaySalaryFromEmptyVaultMovesZero() (gas: 945909)
+[PASS] test_PaySalaryInsufficientBalanceMovesZeroWithoutRevert() (gas: 996618)
+[PASS] test_PaySalaryMovesEncryptedAmount() (gas: 999176)
+[PASS] test_ReceiptIndexes() (gas: 2407012)
+[PASS] test_StrangerCannotDecryptReceipt() (gas: 1004373)
+[PASS] test_UnwrapMoreThanBalanceUnwrapsZero() (gas: 607656)
+[PASS] test_UnwrapReturnsPlaintextUSDT() (gas: 1416797)
+[PASS] test_WrapAccumulates() (gas: 302140)
+[PASS] test_WrapCreditsConfidentialBalance() (gas: 209797)
+[PASS] test_WrapWithoutAllowanceReverts() (gas: 48312)
+[PASS] test_WrapZeroReverts() (gas: 10906)
+Suite result: ok. 20 passed; 0 failed; 0 skipped; finished in 280.69ms (959.27ms CPU time)
+
+Ran 1 test suite in 284.57ms (280.69ms CPU time): 20 tests passed, 0 failed, 0 skipped (20 total tests)

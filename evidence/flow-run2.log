@@ -1,0 +1,12 @@
+[fund-roles] {"employee":null}
+[wrap] {"tx":"0x51a04c51be72fcb6d276de745f4a0c386d24b1f40950fcb02a05a037caacbda1","amount":"100 tUSDT (public boundary)"}
+[paySalary-employee] {"tx":"0xb4580f49a26e86ea71fa83267555509b282ac1fb9e8c31a7deee565897a9e0bd","receiptId":"0x639a46a524ac29aadd466eaf4e9a9f725afc9bd72a34892bedb36dab0d89b5a7","amount":"encrypted (30 tUSDT)"}
+[paySalary-carol] {"tx":"0x448e981765a8cd3aa80ea0bed39e50982c35af1a3d5798fc0053f127368a8134","receiptId":"0x075afbf46ac6a30ce4592c5f6b9d41d77b73097eb1607948546f764082403fff","amount":"encrypted (25 tUSDT)"}
+[employee-decrypt] {"balance":"30","receipt":"30","rawBalance":"{\"0x806118591e52139dcd04d92748eed62ac922be1e21ff00000000000000610500\":\"30000000\"}"}
+[stranger-decrypt-refused] {"error":"NotEntitledError: Account 0xfd440123Ebc2ce7625DD8EcE93Eaf7466b99564c is not entitled to decrypt encrypted value 0xd46c7c670731b2d70b7815117f9cdf146db3321e0cff00000000000000610500 on contract 0x089D58b"}
+[grantAuditor] {"tx":"0xc5d1fe15b84684687cf1528b5a1c99a91957167beb6a26af8a6e0f8d5d40f56e","receiptId":"0x639a46a524ac29aadd466eaf4e9a9f725afc9bd72a34892bedb36dab0d89b5a7"}
+[auditor-decrypt-granted] {"receipt":"30"}
+[auditor-decrypt-other-refused] {"error":"NotEntitledError: Account 0xF70D3980CF69A18cB204dC5F07947838c923d71A is not entitled to decrypt encrypted value 0xde4d9bfb49b5871424bb5866a5d5fe641b0fd3f3e1ff00000000000000610500 on contract 0x089D58b"}
+[unwrap] {"requestTx":"0x206db46b173e56218c14f98d2866bf16b9a43dd3407feff59b35724e664dedc8","finalizeTx":"0x286624942bee40e7c9e6e02085333b699221cfd3ead7ead921b7ee6ee5e62802","employeePlaintextUsdt":"30"}
+
+FLOW COMPLETE. Evidence written to .scratch/flow-evidence.json
