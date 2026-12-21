@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VeilPay Confidential Payroll — Zama FHE on BNB Chain</title>
+<!--
+  REUSED LAYER (disclosed per HackQuest pre-existing-work rules):
+  page structure, styling and the copilot/observer UX pattern are reused
+  from VeilPay Copilot (AnomaPay track). NEW in this edition: the
+  three-role payroll layout (employer / employee / auditor), the FHE
+  confidentiality explanations, and the Zama SDK wiring placeholders.
+  See FRONTEND-WIRING.md for the full integration map.
+-->
+<style>
+  :root{--bg:#0b0e14;--card:#141a26;--line:#24304a;--txt:#e8edf7;--mut:#93a3c0;--acc:#f0b90b;--ok:#2ecc71;--warn:#ff9f43;--zama:#ffd208}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.55 system-ui,sans-serif}
+  header{padding:28px 20px 8px;max-width:1020px;margin:auto}
+  h1{margin:0 0 6px;font-size:30px} h1 span{color:var(--acc)}
+  .sub{color:var(--mut);max-width:780px}
+  main{max-width:1020px;margin:auto;padding:16px 20px 48px;display:grid;gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card h2{margin:0 0 10px;font-size:19px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  button{background:var(--acc);color:#141414;border:0;border-radius:9px;padding:9px 14px;font-weight:650;cursor:pointer}
+  button.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  input,select{background:#0d1220;color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+  input[type=text]{flex:1;min-width:260px}
+  code{word-break:break-all;color:#bcd0ff}
+  pre{background:#0d1220;border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;font-size:13px;white-space:pre-wrap}
+  .mut{color:var(--mut)} .ok{color:var(--ok)} .warn{color:var(--warn)}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}@media(max-width:900px){.grid3{grid-template-columns:1fr}}
+  .bal{font-size:24px;font-weight:750}
+  ul{margin:6px 0;padding-left:20px}
+  .tag{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:12px;color:var(--mut);margin-right:6px}
+  .handle{font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>VeilPay <span>Confidential Payroll</span></h1>
+  <p class="sub">Pay salaries on BNB Chain without publishing them. Say <i>“pay Bob 30 USDT salary”</i> —
+  the copilot builds a confidential payroll plan, explains before you sign what stays encrypted and
+  what becomes public, then executes it with Zama FHE: amounts and balances are encrypted end-to-end,
+  employees decrypt only their own pay, and auditors verify single receipts through ACL grants.</p>
+  <p><span class="tag">BNB Privacy Hackathon</span><span class="tag">Zama track · 10,000 cUSDT</span><span class="tag">FHE · ERC-7984 cUSDT</span><span class="tag">BSC testnet</span></p>
+</header>
+<main>
+  <section class="card">
+    <h2>1 · Ask the copilot</h2>
+    <div class="row">
+      <input id="intent" type="text" value="Pay Bob 30 USDT salary" aria-label="payroll intent">
+      <button id="parseBtn">Build plan</button>
+      <button id="execBtn" class="ghost">Execute on testnet</button>
+    </div>
+    <div id="planOut"></div>
+  </section>
+
+  <div class="grid3">
+    <section class="card">
+      <h2>Employer</h2>
+      <div class="bal"><span id="empBal">🔒</span> <small class="mut">USDT confidential</small></div>
+      <p class="mut handle">Balance handle<br><code id="empHandle">—</code></p>
+      <div class="row">
+        <button id="wrapBtn">Wrap 100 USDT</button>
+        <button id="grantBtn" class="ghost">Grant auditor receipt</button>
+      </div>
+      <div id="empOut"></div>
+    </section>
+    <section class="card">
+      <h2>Employee · Bob</h2>
+      <div class="bal"><span id="bobBal">🔒</span> <small class="mut">USDT confidential</small></div>
+      <p class="mut handle">Balance handle<br><code id="bobHandle">—</code></p>
+      <div class="row">
+        <button id="bobDecryptBtn" class="ghost">Decrypt my balance</button>
+        <button id="bobUnwrapBtn" class="ghost">Unwrap all</button>
+      </div>
+      <div id="bobOut"></div>
+    </section>
+    <section class="card">
+      <h2>Auditor</h2>
+      <div class="bal"><span id="audBal">🔒</span> <small class="mut">receipt amount</small></div>
+      <p class="mut handle">Receipt handle<br><code id="audHandle">—</code></p>
+      <div class="row">
+        <button id="audDecryptBtn" class="ghost">Decrypt granted receipt</button>
+      </div>
+      <div id="audOut"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>2 · What a chain observer sees (BscScan testnet)</h2>
+    <p class="mut">Addresses, timing and ciphertext handles are public. Salary amounts and balances
+    are not — the observer below is exactly what an outsider gets from the chain.</p>
+    <pre id="observer">No transactions yet.</pre>
+  </section>
+
+  <section class="card">
+    <h2>3 · The Zama SDK code for your plan</h2>
+    <pre id="sdkOut">Build a plan above to see the Zama SDK calls.</pre>
+  </section>
+</main>
+<script type="module">
+import { parseIntent, sdkSnippet } from "./lib/intent-parser-zama.js";
+
+// ---------------------------------------------------------------------------
+// Zama SDK wiring (placeholders — see FRONTEND-WIRING.md for the full map).
+// Live mode (D5–D6): replace these stubs with the real relayer SDK:
+//   import { createInstance, SepoliaConfig } from "@zama-fhe/relayer-sdk/bundle";
+//   const fhevm = await createInstance({ ...BscTestnetConfig });
+//   const input = fhevm.createEncryptedInput(PAYROLL_VAULT, employerAddress);
+//   input.add64(amountBaseUnits);
+//   const { handles, inputProof } = await input.encrypt();
+//   await payrollVault.paySalary(employee, handles[0], inputProof);
+//   const { clearValues } = await fhevm.userDecrypt(
+//     [{ handle, contractAddress: PAYROLL_VAULT }], signer);
+// Demo mode below mirrors the contract's ACL semantics locally so the page
+// is fully explorable without a wallet; it is labelled as demo everywhere.
+// ---------------------------------------------------------------------------
+const CONFIG = {
+  mode: "demo", // "demo" | "testnet"
+  chainId: 97, // BSC testnet
+  payrollVault: "0x089D58bE24761f6Ad2594f2a654068327A19029e", // deployed BSC testnet PayrollVault (see EVIDENCE.md)
+  testUSDT: "0x5A7EAA96910856Cf9413e6921dceae688aC84CAa", // deployed BSC testnet TestUSDT
+  explorer: "https://testnet.bscscan.com",
+};
+
+// Local demo ledger: mirrors PayrollVault state + ACL (handles are fake
+// ciphertext ids; decryption checks the same ACL rules as the contract).
+const demo = {
+  balances: { employer: 0, bob: 0 },
+  receipts: [],
+  acl: new Map(), // handle -> Set(account)
+  handleSeq: 0,
+  newHandle(owner) {
+    const h = "0x" + (++this.handleSeq).toString(16).padStart(8, "0") + "…c1pher";
+    this.acl.set(h, new Set(["vault", owner]));
+    return h;
+  },
+  canDecrypt(handle, account) { return this.acl.get(handle)?.has(account) ?? false; },
+};
+demo.balancesHandle = { employer: demo.newHandle("employer"), bob: demo.newHandle("bob") };
+demo.receiptHandle = null;
+
+const $ = (id) => document.getElementById(id);
+let currentPlan = null;
+let lastReceipt = null;
+
+function refresh() {
+  $("empHandle").textContent = demo.balancesHandle.employer;
+  $("bobHandle").textContent = demo.balancesHandle.bob;
+  $("audHandle").textContent = demo.receiptHandle ?? "—";
+  const obs = {
+    contract: CONFIG.payrollVault,
+    calls: demo.receipts.map((r) => ({
+      fn: "paySalary", from: "employer", to: r.employee,
+      amountHandle: r.handle, receiptId: r.id, amount: "🔒 encrypted",
+    })),
+    balances: { employer: demo.balancesHandle.employer, bob: demo.balancesHandle.bob },
+    note: "Observer view: no plaintext amounts anywhere.",
+  };
+  $("observer").textContent = JSON.stringify(obs, null, 2);
+}
+
+function showPlan(plan) {
+  currentPlan = plan;
+  $("planOut").innerHTML = `
+    <p><b>Action:</b> ${plan.action} · <b>Amount:</b> ${plan.amount ?? "?"} ${plan.token} · <b>Recipient:</b> ${plan.recipient ?? "—"}</p>
+    <p><b>Stays encrypted:</b> ${plan.confidentiality.encrypted.join(", ")}<br>
+    <b>Becomes public:</b> ${plan.confidentiality.public.join(", ")}<br>
+    <b>Who can decrypt:</b> employee — ${plan.confidentiality.canDecrypt.employee}; auditor — ${plan.confidentiality.canDecrypt.auditor}; public — ${plan.confidentiality.canDecrypt.public}</p>
+    <ul>${plan.steps.map((s) => `<li>${s}</li>`).join("")}</ul>
+    ${plan.warnings.map((w) => `<p class="warn">⚠ ${w}</p>`).join("")}
+    ${plan.ready ? `<p class="ok">Ready to execute.</p>` : `<p class="warn">Missing: ${plan.missing.join(", ")}</p>`}`;
+  $("sdkOut").textContent = sdkSnippet(plan);
+}
+
+$("parseBtn").onclick = () => showPlan(parseIntent($("intent").value));
+
+$("wrapBtn").onclick = () => {
+  demo.balances.employer += 100;
+  $("empOut").innerHTML = `<p class="ok">Wrapped 100 USDT (demo). Confidential balance updated — decrypt it from the Employer card in live mode via userDecrypt.</p>`;
+  refresh();
+};
+
+$("execBtn").onclick = () => {
+  const plan = currentPlan || parseIntent($("intent").value);
+  showPlan(plan);
+  if (!plan.ready) return;
+  if (plan.action === "wrap") { $("wrapBtn").onclick(); return; }
+  if (plan.action === "paySalary") {
+    const moved = demo.balances.employer >= plan.amount ? plan.amount : 0; // select pattern
+    demo.balances.employer -= moved;
+    demo.balances.bob += moved;
+    const handle = demo.newHandle("bob");
+    demo.acl.get(handle).add("employer");
+    lastReceipt = { id: "0x" + Math.random().toString(16).slice(2, 10) + "…", employee: plan.recipient, amount: moved, handle };
+    demo.receipts.push(lastReceipt);
+    demo.receiptHandle = handle;
+    $("planOut").innerHTML += `<p class="ok">Executed (demo) ✓ — receipt <code>${lastReceipt.id}</code>. Check the observer view: the amount is nowhere in it.</p>`;
+  } else if (plan.action === "grantAuditor") {
+    $("grantBtn").onclick();
+  }
+  refresh();
+};
+
+$("grantBtn").onclick = () => {
+  if (!lastReceipt) { $("empOut").innerHTML = `<p class="warn">Pay a salary first, then grant its receipt.</p>`; return; }
+  demo.acl.get(lastReceipt.handle).add("auditor");
+  $("empOut").innerHTML = `<p class="ok">Auditor granted receipt <code>${lastReceipt.id}</code> only — no balances, no other receipts.</p>`;
+  refresh();
+};
+
+$("bobDecryptBtn").onclick = () => {
+  $("bobBal").textContent = demo.balances.bob;
+  $("bobOut").innerHTML = `<p class="ok">Decrypted with Bob's key (demo): ${demo.balances.bob} USDT. Only Bob's ACL entry allows this.</p>`;
+};
+
+$("bobUnwrapBtn").onclick = () => {
+  const amt = demo.balances.bob;
+  demo.balances.bob = 0;
+  $("bobBal").textContent = "🔒";
+  $("bobOut").innerHTML = amt
+    ? `<p class="ok">Unwrapped ${amt} USDT to Bob's wallet (demo) — this amount is now public at the boundary.</p>`
+    : `<p class="warn">Nothing to unwrap.</p>`;
+  refresh();
+};
+
+$("audDecryptBtn").onclick = () => {
+  if (!lastReceipt) { $("audOut").innerHTML = `<p class="warn">No receipt yet.</p>`; return; }
+  if (!demo.canDecrypt(lastReceipt.handle, "auditor")) {
+    $("audOut").innerHTML = `<p class="warn">Decryption refused: the ACL does not allow the auditor on this receipt yet. Ask the employer to grant it.</p>`;
+    $("audBal").textContent = "🔒";
+    return;
+  }
+  $("audBal").textContent = lastReceipt.amount;
+  $("audOut").innerHTML = `<p class="ok">Auditor decrypted the granted receipt (demo): ${lastReceipt.amount} USDT. Balances and other receipts remain encrypted.</p>`;
+};
+
+showPlan(parseIntent($("intent").value));
+refresh();
+</script>
+</body>
+</html>
